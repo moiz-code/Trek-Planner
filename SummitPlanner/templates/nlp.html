@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - Trek Planner 2025{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="page-title">
+                    <i class="bi bi-chat-dots me-3"></i>AI Trek Assistant
+                </h1>
+                <p class="page-subtitle">Ask questions in natural language about trek planning</p>
+            </div>
+            
+            <!-- Chat Interface -->
+            <div class="card chat-container shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="chat-avatar me-3">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Trek Planning AI</h5>
+                            <small class="opacity-75">Powered by Natural Language Processing</small>
+                        </div>
+                        <div class="ms-auto">
+                            <span class="badge bg-success" id="aiStatus">Online</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai-message">
+                            <div class="message-avatar">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-text">
+                                    <p>👋 Hello! I'm your AI trek planning assistant. I can help you with:</p>
+                                    <ul class="mb-0">
+                                        <li>🎒 Gear recommendations for specific conditions</li>
+                                        <li>⛅ Weather analysis and safety advice</li>
+                                        <li>🗺️ Trail suggestions and planning tips</li>
+                                        <li>⚠️ Safety recommendations for different terrains</li>
+                                    </ul>
+                                    <p class="mt-2 mb-0">Ask me anything about trek planning in natural language!</p>
+                                </div>
+                                <div class="message-time">
+                                    <small class="text-muted">Just now</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-light">
+                    <form id="chatForm" class="chat-input-form">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="userInput" name="query" 
+                                   placeholder="Ask me about trek planning..." autocomplete="off" maxlength="500" required>
+                            <button type="submit" class="btn btn-primary" id="sendButton">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <span id="charCount">0</span>/500 characters
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Suggested Questions -->
+            <div class="suggested-questions mt-4">
+                <h6 class="text-muted mb-3">💡 Try these questions:</h6>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-secondary btn-sm w-100 text-start" 
+                                onclick="askQuestion('What gear should I carry for a muddy trail in rainy weather?')">
+                            <i class="bi bi-backpack me-2"></i>What gear should I carry for a muddy trail in rainy weather?
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-secondary btn-sm w-100 text-start" 
+                                onclick="askQuestion('Is it safe to trek rocky terrain in stormy weather?')">
+                            <i class="bi bi-shield-exclamation me-2"></i>Is it safe to trek rocky terrain in stormy weather?
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-secondary btn-sm w-100 text-start" 
+                                onclick="askQuestion('What are the best trails for beginners in winter?')">
+                            <i class="bi bi-snow me-2"></i>What are the best trails for beginners in winter?
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-secondary btn-sm w-100 text-start" 
+                                onclick="askQuestion('How do I prepare for a desert trek in summer?')">
+                            <i class="bi bi-sun me-2"></i>How do I prepare for a desert trek in summer?
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions mt-4">
+                <h6 class="text-muted mb-3">🚀 Quick Actions:</h6>
+                <div class="btn-group-vertical btn-group-sm d-md-none w-100" role="group">
+                    <a href="{{ url_for('plan') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-map me-2"></i>Plan a Complete Trek
+                    </a>
+                    <a href="{{ url_for('weather') }}" class="btn btn-outline-info">
+                        <i class="bi bi-cloud-sun me-2"></i>Check Weather Prediction
+                    </a>
+                    <a href="{{ url_for('gear') }}" class="btn btn-outline-success">
+                        <i class="bi bi-backpack me-2"></i>Get Gear Recommendations
+                    </a>
+                </div>
+                <div class="btn-group d-none d-md-inline-flex" role="group">
+                    <a href="{{ url_for('plan') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-map me-2"></i>Plan a Complete Trek
+                    </a>
+                    <a href="{{ url_for('weather') }}" class="btn btn-outline-info">
+                        <i class="bi bi-cloud-sun me-2"></i>Check Weather Prediction
+                    </a>
+                    <a href="{{ url_for('gear') }}" class="btn btn-outline-success">
+                        <i class="bi bi-backpack me-2"></i>Get Gear Recommendations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const charCount = document.getElementById('charCount');
+    
+    // Character counter
+    userInput.addEventListener('input', function() {
+        charCount.textContent = this.value.length;
+    });
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const query = userInput.value.trim();
+        if (query) {
+            sendMessage(query);
+            userInput.value = '';
+            charCount.textContent = '0';
+        }
+    });
+    
+    // Focus on input
+    userInput.focus();
+    
+    // Check AI status
+    checkAIStatus();
+});
+
+function askQuestion(question) {
+    document.getElementById('userInput').value = question;
+    sendMessage(question);
+}
+
+async function sendMessage(message) {
+    // Add user message to chat
+    addMessage(message, 'user');
+    
+    // Show typing indicator
+    const typingId = addTypingIndicator();
+    
+    // Disable input while processing
+    const sendButton = document.getElementById('sendButton');
+    const userInput = document.getElementById('userInput');
+    sendButton.disabled = true;
+    userInput.disabled = true;
+    
+    try {
+        const response = await fetch('/api/nlp', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ query: message })
+        });
+        
+        const result = await response.json();
+        
+        // Remove typing indicator
+        removeTypingIndicator(typingId);
+        
+        if (result.success) {
+            addAIResponse(result);
+        } else {
+            addMessage('Sorry, I encountered an error processing your request: ' + result.error, 'ai', true);
+        }
+    } catch (error) {
+        removeTypingIndicator(typingId);
+        addMessage('Sorry, I\'m having trouble connecting. Please try again later.', 'ai', true);
+    } finally {
+        // Re-enable input
+        sendButton.disabled = false;
+        userInput.disabled = false;
+        userInput.focus();
+    }
+}
+
+function addMessage(text, sender, isError = false) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message${isError ? ' error-message' : ''}`;
+    
+    const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    if (sender === 'user') {
+        messageDiv.innerHTML = `
+            <div class="message-content">
+                <div class="message-text">
+                    <p class="mb-0">${escapeHtml(text)}</p>
+                </div>
+                <div class="message-time">
+                    <small class="text-muted">${timestamp}</small>
+                </div>
+            </div>
+            <div class="message-avatar">
+                <i class="bi bi-person-circle"></i>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="message-avatar">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div class="message-content">
+                <div class="message-text">
+                    <p class="mb-0">${isError ? escapeHtml(text) : text}</p>
+                </div>
+                <div class="message-time">
+                    <small class="text-muted">${timestamp}</small>
+                </div>
+            </div>
+        `;
+    }
+    
+    messagesContainer.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+function addAIResponse(result) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message ai-message';
+    
+    const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    let responseHTML = '';
+    
+    if (result.parsed_data && result.parsed_data.response) {
+        // Format the NLP response
+        const responses = result.parsed_data.response;
+        responseHTML = responses.map(line => {
+            if (line.startsWith('🔍') || line.startsWith('📋') || line.startsWith('🎒') || 
+                line.startsWith('⚠️') || line.startsWith('🌤️')) {
+                return `<h6 class="mt-3 mb-2 text-primary">${escapeHtml(line)}</h6>`;
+            } else if (line.startsWith('•')) {
+                return `<li>${escapeHtml(line.substring(1).trim())}</li>`;
+            } else if (line.trim() === '') {
+                return '<br>';
+            } else {
+                return `<p class="mb-1">${escapeHtml(line)}</p>`;
+            }
+        }).join('');
+        
+        // Wrap list items in ul tags
+        responseHTML = responseHTML.replace(/(<li>.*?<\/li>)/g, '<ul class="mb-2">$1</ul>');
+    } else if (result.response) {
+        // Fallback response
+        responseHTML = result.response.map(line => `<p class="mb-1">${escapeHtml(line)}</p>`).join('');
+    } else {
+        responseHTML = '<p class="mb-0">I\'m not sure how to help with that. Could you please rephrase your question?</p>';
+    }
+    
+    // Add ML status indicator
+    let statusBadge = '';
+    if (result.ml_powered) {
+        statusBadge = '<span class="badge bg-success ms-2">AI Powered</span>';
+    } else {
+        statusBadge = '<span class="badge bg-warning">Fallback Mode</span>';
+    }
+    
+    messageDiv.innerHTML = `
+        <div class="message-avatar">
+            <i class="bi bi-robot"></i>
+        </div>
+        <div class="message-content">
+            <div class="message-text">
+                ${responseHTML}
+            </div>
+            <div class="message-time d-flex justify-content-between align-items-center">
+                <small class="text-muted">${timestamp}</small>
+                ${statusBadge}
+            </div>
+        </div>
+    `;
+    
+    messagesContainer.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+function addTypingIndicator() {
+    const messagesContainer = document.getElementById('chatMessages');
+    const typingDiv = document.createElement('div');
+    const typingId = 'typing_' + Date.now();
+    typingDiv.id = typingId;
+    typingDiv.className = 'message ai-message typing-indicator';
+    
+    typingDiv.innerHTML = `
+        <div class="message-avatar">
+            <i class="bi bi-robot"></i>
+        </div>
+        <div class="message-content">
+            <div class="message-text">
+                <div class="typing-animation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    messagesContainer.appendChild(typingDiv);
+    scrollToBottom();
+    
+    return typingId;
+}
+
+function removeTypingIndicator(typingId) {
+    const typingElement = document.getElementById(typingId);
+    if (typingElement) {
+        typingElement.remove();
+    }
+}
+
+function scrollToBottom() {
+    const messagesContainer = document.getElementById('chatMessages');
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function checkAIStatus() {
+    fetch('/api/health')
+        .then(response => response.json())
+        .then(data => {
+            const statusElement = document.getElementById('aiStatus');
+            if (data.ml_available && data.ml_coordinator_ready) {
+                statusElement.textContent = 'AI Ready';
+                statusElement.className = 'badge bg-success';
+            } else {
+                statusElement.textContent = 'Limited Mode';
+                statusElement.className = 'badge bg-warning';
+            }
+        })
+        .catch(() => {
+            const statusElement = document.getElementById('aiStatus');
+            statusElement.textContent = 'Offline';
+            statusElement.className = 'badge bg-danger';
+        });
+}
+</script>
+{% endblock %}

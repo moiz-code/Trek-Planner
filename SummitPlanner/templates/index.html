@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Trek Planner 2025{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold text-white mb-4">
+                        Plan Your Perfect Trek
+                        <span class="text-accent">with AI</span>
+                    </h1>
+                    <p class="lead text-white-75 mb-4">
+                        Experience intelligent trek planning powered by machine learning. Get personalized gear recommendations, weather predictions, and safety assessments for your next adventure.
+                    </p>
+                    <div class="hero-features mb-4">
+                        <div class="row g-2">
+                            <div class="col-auto">
+                                <span class="badge bg-success bg-opacity-20 text-success border border-success">
+                                    <i class="bi bi-shield-check me-1"></i>Safety First
+                                </span>
+                            </div>
+                            <div class="col-auto">
+                                <span class="badge bg-info bg-opacity-20 text-info border border-info">
+                                    <i class="bi bi-cpu me-1"></i>AI Powered
+                                </span>
+                            </div>
+                            <div class="col-auto">
+                                <span class="badge bg-warning bg-opacity-20 text-warning border border-warning">
+                                    <i class="bi bi-lightning me-1"></i>Instant Results
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('plan') }}" class="btn btn-accent btn-lg me-3" role="button">
+                            <i class="bi bi-map me-2" aria-hidden="true"></i>Start Planning
+                        </a>
+                        <a href="{{ url_for('nlp') }}" class="btn btn-outline-light btn-lg" role="button">
+                            <i class="bi bi-chat-dots me-2" aria-hidden="true"></i>Ask AI
+                        </a>
+                        <div class="mt-3">
+                            <small class="text-white-50">
+                                <i class="bi bi-info-circle me-1"></i>
+                                New to trekking? Start with our AI assistant for personalized guidance
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="stats-grid">
+                        <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                            <div class="stat-icon">
+                                <i class="bi bi-cpu"></i>
+                            </div>
+                            <div class="stat-value">92.98%</div>
+                            <div class="stat-label">ML Accuracy</div>
+                        </div>
+                        <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                            <div class="stat-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div class="stat-value">100%</div>
+                            <div class="stat-label">Safety First</div>
+                        </div>
+                        <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                            <div class="stat-icon">
+                                <i class="bi bi-lightning"></i>
+                            </div>
+                            <div class="stat-value">Instant</div>
+                            <div class="stat-label">Predictions</div>
+                        </div>
+                        <div class="stat-card" data-aos="fade-up" data-aos-delay="400">
+                            <div class="stat-icon">
+                                <i class="bi bi-globe"></i>
+                            </div>
+                            <div class="stat-value">6+</div>
+                            <div class="stat-label">Terrain Types</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features-section py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="section-title">Intelligent Features</h2>
+                <p class="section-subtitle">Advanced machine learning powers every recommendation</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-backpack text-primary"></i>
+                    </div>
+                    <h4>Smart Gear Recommendations</h4>
+                    <p>AI-powered gear suggestions based on terrain, weather, and difficulty using Random Forest classification.</p>
+                    <a href="{{ url_for('gear') }}" class="btn btn-outline-primary">Try Now</a>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-cloud-rain text-info"></i>
+                    </div>
+                    <h4>Weather Prediction</h4>
+                    <p>Advanced weather forecasting with rainfall probability predictions and meteorological analysis.</p>
+                    <a href="{{ url_for('weather') }}" class="btn btn-outline-info">Predict Weather</a>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-chat-square-text text-warning"></i>
+                    </div>
+                    <h4>Natural Language AI</h4>
+                    <p>Ask questions in plain English and get intelligent responses about trek planning and safety.</p>
+                    <a href="{{ url_for('nlp') }}" class="btn btn-outline-warning">Ask AI</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="quick-start-section py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="section-title">Quick Start</h2>
+                <p class="section-subtitle mb-4">Get started with trek planning in 3 simple steps</p>
+                
+                <div class="quick-start-steps">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="step-card">
+                                <div class="step-number">1</div>
+                                <h5>Choose Conditions</h5>
+                                <p>Select terrain type, weather conditions, and difficulty level</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="step-card">
+                                <div class="step-number">2</div>
+                                <h5>Get AI Analysis</h5>
+                                <p>Receive intelligent recommendations powered by machine learning</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="step-card">
+                                <div class="step-number">3</div>
+                                <h5>Plan & Execute</h5>
+                                <p>Follow safety recommendations and enjoy your perfect trek</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('plan') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Start Your Planning Journey
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ml-showcase-section py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="section-title">Powered by Advanced AI</h2>
+                <p class="section-subtitle mb-4">Our machine learning models provide accurate predictions and personalized recommendations</p>
+                
+                <div class="ml-features">
+                    <div class="ml-feature-item">
+                        <i class="bi bi-cpu text-success me-3"></i>
+                        <div>
+                            <h5>Random Forest Classification</h5>
+                            <p class="mb-0">70.1% accuracy for gear recommendations based on terrain and weather patterns</p>
+                        </div>
+                    </div>
+                    <div class="ml-feature-item">
+                        <i class="bi bi-graph-up text-info me-3"></i>
+                        <div>
+                            <h5>Weather Prediction Models</h5>
+                            <p class="mb-0">92.98% R² score for rainfall probability using meteorological data</p>
+                        </div>
+                    </div>
+                    <div class="ml-feature-item">
+                        <i class="bi bi-chat-square-text text-warning me-3"></i>
+                        <div>
+                            <h5>Natural Language Processing</h5>
+                            <p class="mb-0">Intelligent query parsing and context-aware responses</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="ml-visualization">
+                    <canvas id="mlAccuracyChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize ML accuracy visualization
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('mlAccuracyChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Weather Prediction', 'Gear Classification', 'Safety Assessment'],
+            datasets: [{
+                data: [92.98, 70.1, 85.5],
+                backgroundColor: [
+                    '#17a2b8',
+                    '#28a745', 
+                    '#ffc107'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'ML Model Accuracy (%)',
+                    font: {
+                        size: 16,
+                        weight: 'bold'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Health check for ML services
+    checkMLStatus();
+});
+
+function checkMLStatus() {
+    fetch('/api/health')
+        .then(response => response.json())
+        .then(data => {
+            const statusElement = document.getElementById('ml-status');
+            if (data.ml_available && data.ml_coordinator_ready) {
+                statusElement.innerHTML = '<i class="bi bi-cpu me-1"></i>AI Ready';
+                statusElement.className = 'badge bg-success me-2';
+            } else {
+                statusElement.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>AI Limited';
+                statusElement.className = 'badge bg-warning me-2';
+            }
+        })
+        .catch(() => {
+            const statusElement = document.getElementById('ml-status');
+            statusElement.innerHTML = '<i class="bi bi-x-circle me-1"></i>AI Offline';
+            statusElement.className = 'badge bg-danger me-2';
+        });
+}
+</script>
+{% endblock %}

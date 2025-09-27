@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Plan Trek - Trek Planner 2025{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="page-title">
+                    <i class="bi bi-map me-3" aria-hidden="true"></i>Plan Your Trek
+                </h1>
+                <p class="page-subtitle">Get intelligent recommendations for your next adventure</p>
+                <div class="alert alert-info d-flex align-items-center mb-4">
+                    <i class="bi bi-lightbulb-fill me-2 flex-shrink-0"></i>
+                    <div>
+                        <strong>Getting Started:</strong> Fill out the form below and our AI will provide personalized gear recommendations, safety tips, and weather analysis for your trek.
+                        <button class="btn btn-sm btn-outline-info ms-2" data-bs-toggle="modal" data-bs-target="#helpModal">
+                            Need help? <i class="bi bi-question-circle"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="planForm" class="trek-planning-form">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-geo-alt me-2"></i>Trek Conditions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="terrain" class="form-label">
+                                    Terrain Type
+                                    <i class="bi bi-info-circle text-muted" 
+                                       data-bs-toggle="tooltip" 
+                                       data-bs-placement="top" 
+                                       title="The type of ground you'll be walking on. Rocky terrain is more challenging, while forest paths are typically easier."></i>
+                                </label>
+                                <select class="form-select" id="terrain" name="terrain" required>
+                                    <option value="">Choose the type of terrain...</option>
+                                    {% for terrain in terrain_types %}
+                                    <option value="{{ terrain }}" data-description="{{ terrain }} terrain">
+                                        {{ terrain }}
+                                        {% if terrain == 'Rocky' %} - Challenging, requires sturdy boots
+                                        {% elif terrain == 'Forest' %} - Moderate, well-marked trails
+                                        {% elif terrain == 'Muddy' %} - Slippery, need waterproof gear
+                                        {% elif terrain == 'Snowy' %} - Cold, requires winter equipment
+                                        {% elif terrain == 'Desert' %} - Hot and dry, need sun protection
+                                        {% elif terrain == 'Coastal' %} - Variable, check tides
+                                        {% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Different terrain types require different preparation and gear</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="weather" class="form-label">
+                                    Weather Conditions
+                                    <i class="bi bi-info-circle text-muted" 
+                                       data-bs-toggle="tooltip" 
+                                       data-bs-placement="top" 
+                                       title="Expected weather during your trek. Check local forecasts before departing."></i>
+                                </label>
+                                <select class="form-select" id="weather" name="weather" required>
+                                    <option value="">What's the expected weather?</option>
+                                    {% for weather in weather_conditions %}
+                                    <option value="{{ weather }}">
+                                        {{ weather }}
+                                        {% if weather == 'Sunny' %} ☀️ - Great visibility, bring sun protection
+                                        {% elif weather == 'Rainy' %} 🌧️ - Pack waterproof gear
+                                        {% elif weather == 'Cloudy' %} ☁️ - Moderate visibility, comfortable
+                                        {% elif weather == 'Windy' %} 💨 - Secure loose items
+                                        {% elif weather == 'Stormy' %} ⛈️ - Consider postponing
+                                        {% elif weather == 'Foggy' %} 🌫️ - Limited visibility, stay on marked trails
+                                        {% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Our AI adapts recommendations based on weather conditions</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="difficulty" class="form-label">
+                                    Difficulty Level
+                                    <i class="bi bi-info-circle text-muted" 
+                                       data-bs-toggle="tooltip" 
+                                       data-bs-placement="top" 
+                                       title="Choose based on your fitness level and experience. Start easy if you're new to trekking."></i>
+                                </label>
+                                <select class="form-select" id="difficulty" name="difficulty" required>
+                                    <option value="">How challenging do you want it?</option>
+                                    {% for difficulty in difficulty_levels %}
+                                    <option value="{{ difficulty }}">
+                                        {% if difficulty == 'Easy' %}🟢 Easy - Perfect for beginners
+                                        {% elif difficulty == 'Moderate' %}🟡 Moderate - Some experience helpful
+                                        {% elif difficulty == 'Hard' %}🔴 Hard - For experienced trekkers
+                                        {% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Difficulty affects duration, safety requirements, and gear needs</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="experience" class="form-label">
+                                    Your Experience Level
+                                    <i class="bi bi-info-circle text-muted" 
+                                       data-bs-toggle="tooltip" 
+                                       data-bs-placement="top" 
+                                       title="This helps us customize safety recommendations and gear suggestions for your skill level."></i>
+                                </label>
+                                <select class="form-select" id="experience" name="experience" required>
+                                    <option value="">How experienced are you with trekking?</option>
+                                    {% for experience in experience_levels %}
+                                    <option value="{{ experience }}">
+                                        {% if experience == 'Beginner' %}🌱 Beginner - New to trekking
+                                        {% elif experience == 'Intermediate' %}🌿 Intermediate - Some trekking experience
+                                        {% elif experience == 'Expert' %}🌲 Expert - Experienced trekker
+                                        {% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">We'll adjust recommendations based on your experience level</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-thermometer me-2"></i>Weather Data
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="temperature" class="form-label">Temperature (°C)</label>
+                                <input type="number" class="form-control" id="temperature" name="temperature" 
+                                       value="20" min="-20" max="50" step="0.1" required>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="humidity" class="form-label">Humidity (%)</label>
+                                <input type="number" class="form-control" id="humidity" name="humidity" 
+                                       value="60" min="0" max="100" step="1" required>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="wind_speed" class="form-label">Wind Speed (km/h)</label>
+                                <input type="number" class="form-control" id="wind_speed" name="wind_speed" 
+                                       value="10" min="0" max="100" step="0.1" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg px-5" id="planSubmitBtn">
+                        <i class="bi bi-cpu me-2" aria-hidden="true"></i>Generate My Trek Plan
+                        <div class="spinner-border spinner-border-sm ms-2 d-none" id="planSpinner" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </button>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1 text-success"></i>AI analysis typically takes 2-3 seconds
+                            • <i class="bi bi-keyboard me-1"></i>Press Ctrl+Enter to submit
+                        </small>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Results Section -->
+    <div id="resultsSection" class="row mt-5" style="display: none;">
+        <div class="col-12">
+            <div class="results-header text-center mb-4">
+                <h2 class="text-primary">Your Trek Plan</h2>
+                <p class="text-muted">AI-powered recommendations for your adventure</p>
+            </div>
+        </div>
+        
+        <!-- Safety Assessment -->
+        <div class="col-lg-4 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-shield-check me-2"></i>Safety Assessment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="safety-score-container text-center mb-3">
+                        <div class="safety-score" id="safetyScore">--</div>
+                        <div class="safety-label">Safety Score</div>
+                    </div>
+                    <div id="safetyRecommendation" class="alert alert-info"></div>
+                    <ul id="safetyTips" class="list-unstyled"></ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Weather Prediction -->
+        <div class="col-lg-4 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-cloud-rain me-2"></i>Weather Prediction
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="weather-prediction text-center mb-3">
+                        <div class="rain-probability" id="rainProbability">--%</div>
+                        <div class="rain-label">Rain Probability</div>
+                    </div>
+                    <div id="weatherAnalysis" class="weather-analysis"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gear Recommendations -->
+        <div class="col-lg-4 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-backpack me-2"></i>Gear Recommendations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="gearList" class="gear-list"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Trail Recommendations -->
+        <div class="col-lg-6 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-map me-2"></i>Recommended Trails
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul id="trailList" class="list-unstyled"></ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timing Recommendations -->
+        <div class="col-lg-6 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clock me-2"></i>Timing & Schedule
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul id="timingList" class="list-unstyled"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('planForm');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        planTrek();
+    });
+});
+
+async function planTrek() {
+    showLoading();
+    
+    const formData = new FormData(document.getElementById('planForm'));
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+        const response = await fetch('/api/plan', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            displayResults(result);
+        } else {
+            showError('Failed to generate trek plan: ' + result.error);
+        }
+    } catch (error) {
+        showError('Network error: ' + error.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayResults(result) {
+    // Update safety assessment
+    if (result.safety_assessment) {
+        const safetyScore = result.safety_assessment.score || 0;
+        document.getElementById('safetyScore').textContent = safetyScore.toFixed(1) + '/10';
+        document.getElementById('safetyRecommendation').textContent = result.safety_assessment.recommendation || 'No recommendation available';
+        
+        // Update safety score color
+        const scoreElement = document.getElementById('safetyScore');
+        if (safetyScore >= 8) {
+            scoreElement.className = 'safety-score text-success';
+        } else if (safetyScore >= 6) {
+            scoreElement.className = 'safety-score text-warning';
+        } else {
+            scoreElement.className = 'safety-score text-danger';
+        }
+    }
+    
+    // Update weather prediction
+    if (result.weather_prediction) {
+        const rainProb = (result.weather_prediction.rain_probability || 0) * 100;
+        document.getElementById('rainProbability').textContent = rainProb.toFixed(0) + '%';
+        
+        const analysisElement = document.getElementById('weatherAnalysis');
+        if (result.weather_prediction.analysis) {
+            analysisElement.innerHTML = result.weather_prediction.analysis
+                .map(item => `<div class="weather-tip"><i class="bi bi-info-circle me-2"></i>${item}</div>`)
+                .join('');
+        }
+    }
+    
+    // Update gear recommendations
+    if (result.gear_recommendations) {
+        const gearElement = document.getElementById('gearList');
+        gearElement.innerHTML = result.gear_recommendations
+            .map(gear => `<div class="gear-item"><i class="bi bi-check-circle text-success me-2"></i>${gear}</div>`)
+            .join('');
+    }
+    
+    // Update trail recommendations
+    if (result.trail_recommendations) {
+        const trailElement = document.getElementById('trailList');
+        trailElement.innerHTML = result.trail_recommendations
+            .map(trail => `<li class="trail-item"><i class="bi bi-geo-alt text-primary me-2"></i>${trail}</li>`)
+            .join('');
+    }
+    
+    // Update timing recommendations
+    if (result.timing_recommendations) {
+        const timingElement = document.getElementById('timingList');
+        timingElement.innerHTML = result.timing_recommendations
+            .map(timing => `<li class="timing-item"><i class="bi bi-clock text-info me-2"></i>${timing}</li>`)
+            .join('');
+    }
+    
+    // Show results section
+    document.getElementById('resultsSection').style.display = 'block';
+    
+    // Scroll to results
+    document.getElementById('resultsSection').scrollIntoView({ 
+        behavior: 'smooth' 
+    });
+    
+    // Add ML status indicator
+    if (result.ml_powered) {
+        showSuccess('Recommendations generated using AI/ML models');
+    } else {
+        showWarning('Using fallback recommendations - AI models temporarily unavailable');
+    }
+}
+</script>
+{% endblock %}

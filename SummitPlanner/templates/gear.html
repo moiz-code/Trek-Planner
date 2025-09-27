@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Gear Recommendations - Trek Planner 2025{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="page-title">
+                    <i class="bi bi-backpack me-3"></i>Smart Gear Recommendations
+                </h1>
+                <p class="page-subtitle">AI-powered equipment suggestions for your trek</p>
+            </div>
+            
+            <form id="gearForm" class="gear-form">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-gear me-2"></i>Trek Parameters
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="terrain" class="form-label">Terrain Type</label>
+                                <select class="form-select" id="terrain" name="terrain" required>
+                                    <option value="">Select terrain...</option>
+                                    {% for terrain in terrain_types %}
+                                    <option value="{{ terrain }}">{{ terrain }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Type of terrain you'll be traversing</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="weather" class="form-label">Weather Conditions</label>
+                                <select class="form-select" id="weather" name="weather" required>
+                                    <option value="">Select weather...</option>
+                                    {% for weather in weather_conditions %}
+                                    <option value="{{ weather }}">{{ weather }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Expected weather conditions</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="difficulty" class="form-label">Difficulty Level</label>
+                                <select class="form-select" id="difficulty" name="difficulty" required>
+                                    <option value="">Select difficulty...</option>
+                                    {% for difficulty in difficulty_levels %}
+                                    <option value="{{ difficulty }}">{{ difficulty }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Trek difficulty level</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6 class="text-muted">Quick Scenarios:</h6>
+                            <div class="btn-group-vertical btn-group-sm d-md-none" role="group">
+                                <button type="button" class="btn btn-outline-secondary" onclick="setScenario('easy_hike')">
+                                    <i class="bi bi-tree me-1"></i>Easy Forest Hike
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setScenario('mountain_trek')">
+                                    <i class="bi bi-mountain me-1"></i>Mountain Trek
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setScenario('winter_adventure')">
+                                    <i class="bi bi-snow me-1"></i>Winter Adventure
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setScenario('desert_expedition')">
+                                    <i class="bi bi-sun me-1"></i>Desert Expedition
+                                </button>
+                            </div>
+                            <div class="btn-group d-none d-md-inline-flex" role="group">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setScenario('easy_hike')">
+                                    <i class="bi bi-tree me-1"></i>Easy Forest Hike
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setScenario('mountain_trek')">
+                                    <i class="bi bi-mountain me-1"></i>Mountain Trek
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setScenario('winter_adventure')">
+                                    <i class="bi bi-snow me-1"></i>Winter Adventure
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setScenario('desert_expedition')">
+                                    <i class="bi bi-sun me-1"></i>Desert Expedition
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-cpu me-2"></i>Get Gear Recommendations
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Results Section -->
+    <div id="resultsSection" class="row mt-5" style="display: none;">
+        <div class="col-12">
+            <div class="results-header text-center mb-4">
+                <h2 class="text-success">Your Gear Checklist</h2>
+                <p class="text-muted">AI-powered equipment recommendations</p>
+            </div>
+        </div>
+        
+        <!-- Essential Gear -->
+        <div class="col-lg-6 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-star me-2"></i>Essential Gear
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="essentialGear" class="gear-checklist"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Specialized Equipment -->
+        <div class="col-lg-6 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-tools me-2"></i>Specialized Equipment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="specializedGear" class="gear-checklist"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Clothing Recommendations -->
+        <div class="col-lg-6 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-person me-2"></i>Clothing & Layers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="clothingGear" class="gear-checklist"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Safety Equipment -->
+        <div class="col-lg-6 mb-4">
+            <div class="card result-card h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-shield-check me-2"></i>Safety Equipment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="safetyGear" class="gear-checklist"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gear Summary -->
+        <div class="col-12 mb-4">
+            <div class="card result-card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clipboard-check me-2"></i>Gear Summary & Tips
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Packing Tips:</h6>
+                            <ul class="list-unstyled" id="packingTips">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Pack heaviest items close to your back</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Keep frequently used items accessible</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Waterproof critical items in dry bags</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Test all gear before your trek</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Weight Distribution:</h6>
+                            <canvas id="weightChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Printable Checklist -->
+        <div class="col-12 mb-4">
+            <div class="card result-card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-printer me-2"></i>Printable Checklist
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Print this checklist for your trek preparation</span>
+                        <button class="btn btn-outline-dark" onclick="printChecklist()">
+                            <i class="bi bi-printer me-2"></i>Print Checklist
+                        </button>
+                    </div>
+                    <div id="printableChecklist" class="printable-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('gearForm');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        getGearRecommendations();
+    });
+});
+
+function setScenario(scenario) {
+    const scenarios = {
+        easy_hike: { terrain: 'Forest', weather: 'Sunny', difficulty: 'Easy' },
+        mountain_trek: { terrain: 'Rocky', weather: 'Cloudy', difficulty: 'Moderate' },
+        winter_adventure: { terrain: 'Snowy', weather: 'Windy', difficulty: 'Hard' },
+        desert_expedition: { terrain: 'Desert', weather: 'Sunny', difficulty: 'Moderate' }
+    };
+    
+    const config = scenarios[scenario];
+    if (config) {
+        document.getElementById('terrain').value = config.terrain;
+        document.getElementById('weather').value = config.weather;
+        document.getElementById('difficulty').value = config.difficulty;
+    }
+}
+
+async function getGearRecommendations() {
+    showLoading();
+    
+    const formData = new FormData(document.getElementById('gearForm'));
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+        const response = await fetch('/api/gear', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            displayGearResults(result);
+        } else {
+            showError('Failed to get gear recommendations: ' + result.error);
+        }
+    } catch (error) {
+        showError('Network error: ' + error.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayGearResults(result) {
+    const gear = result.gear || [];
+    
+    // Categorize gear items
+    const categories = {
+        essential: [],
+        specialized: [],
+        clothing: [],
+        safety: []
+    };
+    
+    gear.forEach(item => {
+        const itemLower = item.toLowerCase();
+        if (itemLower.includes('boot') || itemLower.includes('headlamp') || itemLower.includes('water') || 
+            itemLower.includes('map') || itemLower.includes('compass') || itemLower.includes('whistle')) {
+            categories.essential.push(item);
+        } else if (itemLower.includes('jacket') || itemLower.includes('pants') || itemLower.includes('layer') || 
+                   itemLower.includes('clothing') || itemLower.includes('shirt') || itemLower.includes('hat')) {
+            categories.clothing.push(item);
+        } else if (itemLower.includes('first aid') || itemLower.includes('emergency') || itemLower.includes('shelter') || 
+                   itemLower.includes('rope') || itemLower.includes('helmet') || itemLower.includes('beacon')) {
+            categories.safety.push(item);
+        } else {
+            categories.specialized.push(item);
+        }
+    });
+    
+    // Display categorized gear
+    displayGearCategory('essentialGear', categories.essential, 'bi-star-fill text-warning');
+    displayGearCategory('specializedGear', categories.specialized, 'bi-tools text-primary');
+    displayGearCategory('clothingGear', categories.clothing, 'bi-person-fill text-info');
+    displayGearCategory('safetyGear', categories.safety, 'bi-shield-fill text-danger');
+    
+    // Create weight distribution chart
+    createWeightChart(categories);
+    
+    // Generate printable checklist
+    generatePrintableChecklist(result, categories);
+    
+    // Show results
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    
+    // Show ML status
+    if (result.ml_powered) {
+        showSuccess('Gear recommendations powered by AI/ML Random Forest model');
+    } else {
+        showWarning('Using fallback gear recommendations - AI models temporarily unavailable');
+    }
+}
+
+function displayGearCategory(containerId, items, iconClass) {
+    const container = document.getElementById(containerId);
+    
+    if (items.length === 0) {
+        container.innerHTML = '<p class="text-muted">No specific items for this category</p>';
+        return;
+    }
+    
+    container.innerHTML = items
+        .map(item => `
+            <div class="gear-item">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="item_${item.replace(/\s+/g, '_')}">
+                    <label class="form-check-label" for="item_${item.replace(/\s+/g, '_')}">
+                        <i class="bi ${iconClass} me-2"></i>${item}
+                    </label>
+                </div>
+            </div>
+        `).join('');
+}
+
+function createWeightChart(categories) {
+    const ctx = document.getElementById('weightChart').getContext('2d');
+    
+    const data = {
+        labels: ['Essential', 'Specialized', 'Clothing', 'Safety'],
+        datasets: [{
+            data: [
+                categories.essential.length,
+                categories.specialized.length,
+                categories.clothing.length,
+                categories.safety.length
+            ],
+            backgroundColor: [
+                '#ffc107',
+                '#007bff',
+                '#17a2b8',
+                '#dc3545'
+            ],
+            borderWidth: 0
+        }]
+    };
+    
+    new Chart(ctx, {
+        type: 'pie',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Gear Distribution',
+                    font: {
+                        size: 14,
+                        weight: 'bold'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function generatePrintableChecklist(result, categories) {
+    const container = document.getElementById('printableChecklist');
+    
+    const checklistHTML = `
+        <div class="printable-header">
+            <h3>Trek Gear Checklist</h3>
+            <p><strong>Terrain:</strong> ${result.terrain} | 
+               <strong>Weather:</strong> ${result.weather} | 
+               <strong>Difficulty:</strong> ${result.difficulty}</p>
+            <hr>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h5><i class="bi bi-star text-warning me-2"></i>Essential Gear</h5>
+                <ul class="checklist-print">
+                    ${categories.essential.map(item => `<li>☐ ${item}</li>`).join('')}
+                </ul>
+                
+                <h5><i class="bi bi-person text-info me-2"></i>Clothing & Layers</h5>
+                <ul class="checklist-print">
+                    ${categories.clothing.map(item => `<li>☐ ${item}</li>`).join('')}
+                </ul>
+            </div>
+            
+            <div class="col-md-6">
+                <h5><i class="bi bi-tools text-primary me-2"></i>Specialized Equipment</h5>
+                <ul class="checklist-print">
+                    ${categories.specialized.map(item => `<li>☐ ${item}</li>`).join('')}
+                </ul>
+                
+                <h5><i class="bi bi-shield text-danger me-2"></i>Safety Equipment</h5>
+                <ul class="checklist-print">
+                    ${categories.safety.map(item => `<li>☐ ${item}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+        
+        <div class="printable-footer mt-3">
+            <hr>
+            <p class="text-muted small">Generated by Trek Planner 2025 - AI-Powered Trek Planning</p>
+        </div>
+    `;
+    
+    container.innerHTML = checklistHTML;
+}
+
+function printChecklist() {
+    const printContent = document.getElementById('printableChecklist').innerHTML;
+    const originalContent = document.body.innerHTML;
+    
+    document.body.innerHTML = `
+        <html>
+        <head>
+            <title>Trek Gear Checklist</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                .checklist-print { list-style: none; padding-left: 0; }
+                .checklist-print li { margin: 5px 0; }
+                h3, h5 { color: #333; }
+                hr { border: 1px solid #ddd; }
+                .text-muted { color: #666; }
+                .small { font-size: 12px; }
+            </style>
+        </head>
+        <body>
+            ${printContent}
+        </body>
+        </html>
+    `;
+    
+    window.print();
+    document.body.innerHTML = originalContent;
+    location.reload(); // Reload to restore event listeners
+}
+</script>
+{% endblock %}
